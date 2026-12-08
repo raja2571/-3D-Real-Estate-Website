@@ -1,128 +1,245 @@
-Aurelia Residences
-A quieter kind of city living.
+# 🏙️ Aurelia Residences | Interactive 3D Real Estate Website
 
-Aurelia Residences is an interactive property-sales case study for a fictional 12-storey residential tower. Visitors can orbit the building, choose a floor, compare its four apartments, explore a furnished interior and request a viewing. The sales team receives the enquiry by email and can reply directly to the visitor.
-Project link	Status
-GitHub repository	Source code for both apps
-Production API health check	Verified response: {"status":"ok","service":"aurelia-backend"}
-Frontend	Deployed to Vercel. Production website URL pending confirmation.
+*A quieter kind of city living.*
 
+## 📌 Project Overview
 
-Local browser-to-inbox delivery and Reply-To were verified. Production browser-to-inbox delivery remains to be verified after configuring the frontend origin.
-Explore the property
-1. Drag the tower to orbit and scroll or pinch to zoom. Select Level 1, Level 6 or Level 12 to see the amber highlight move.
-2. Choose View floor plan. Hover, focus or tap an apartment to see its ID, layout, area, room counts and availability.
-3. Select Open apartment plan. The SVG shows walls, window lines, door swings and balconies. The back action preserves the selected floor.
-4. Choose Take a 360° tour. Switch between Living + Kitchen and Bedroom. Drag, swipe or focus the scene and use the arrow keys.
-5. Choose Book a viewing from the apartment plan to include the unit, or use the hero button for a general enquiry.
-Apartments on each floor	Layout	Area	Bedrooms	Bathrooms	Balconies
-A and D	Terrace	1,280 sq ft	2	2	1
-B and C	Gallery	1,720 sq ft	3	2	2
+Aurelia Residences is a full-stack case study for a fictional luxury residential tower. Visitors can rotate the building, select a floor, compare apartments, explore furnished rooms in 360° and request a viewing.
 
+The experience follows one apartment from discovery to enquiry. A visitor who chooses **Apartment 6B** sees its Gallery floor plan, explores its rooms and sends the sales team a viewing request that already identifies the apartment and level.
 
-For example, 6A is an available Terrace apartment. 6B is a reserved Gallery apartment. Availability is illustrative. Sending an enquiry does not reserve the unit or confirm an appointment.
-Architecture
-Floor selection. The Next.js App Router frontend uses TypeScript, Three.js and React Three Fiber. One reusable storey component is drawn twelve times. Its vertical position is calculated from its level number. The dropdown updates a single selected level that controls the highlight and the floor overview. Typed local inventory supplies all 48 apartment records and maps each to one of two SVG layouts.
+| Project resource | Link or status |
+|---|---|
+| 💻 GitHub repository | [View source code](https://github.com/raja2571/-3D-Real-Estate-Website) |
+| ⚙️ Live backend | [Check API health](https://3-d-real-estate-website-pearl.vercel.app/health) |
+| 🌐 Frontend | Deployed to Vercel. Public website URL pending confirmation. |
 
-Room tours. The exterior camera orbits a point near the centre of the tower. Indoors, the camera stays at eye height and turns in response to pointer or keyboard input. Both apartment layouts share the two representative furnished interiors.
+---
 
-Booking. The form posts JSON to the Bun and Elysia API. The server validates contact details, the preferred date and the optional apartment ID. It derives the floor from the ID and awaits Nodemailer’s SMTP result. The authenticated mailbox is the sender, the sales inbox is the recipient, and the visitor address is Reply-To. The UI reports success after SMTP acceptance. Inbox arrival is checked separately.
-Repository guide
-Path	Responsibility
-frontend/app/page.tsx	Hero navigation and general viewing enquiries
-frontend/app/TowerScene.tsx	Building geometry, landscaping, orbit controls and level selection
-frontend/app/inventory.ts	Typed inventory, layouts and availability
-frontend/app/FloorOverview.tsx, ApartmentPlan.tsx	Interactive floor overview and detailed apartment plans in the same directory
-frontend/app/RoomTour.tsx, BookingForm.tsx	Room navigation and booking form in the same directory
-backend/src/index.ts	API routes, validation, duplicate checks and email delivery
-backend/src/check-smtp.ts	Standalone SMTP authentication check
-backend/vercel.json	Bun runtime selection for Vercel
-frontend/.env.example, backend/.env.example	Public configuration templates
-frontend/package-lock.json, backend/bun.lock	Reproducible dependency installs
+## 🎯 Problem Statement
 
+A buyer reading a property brochure has to connect several pieces of information: where a floor sits in the building, which apartment a drawing represents and what details to include when contacting sales.
 
-Windows setup
-The project was developed with Node.js 24, npm 11 and Bun 1.4.5. Install Git and open PowerShell in VS Code. For a fresh checkout, run:
+Aurelia brings those steps into one interactive website. The selected level controls the building highlight, the apartment ID determines which plan opens, and the booking form carries that selection into the email.
+
+## 🎯 Objectives
+
+- Show where each of the 12 residential floors sits on a rotatable 3D tower.
+- Help buyers compare apartments by area, room counts, balconies and availability.
+- Make floor selection and room exploration usable with a mouse, keyboard or touchscreen.
+- Deliver real viewing enquiries to a sales inbox with the visitor’s email as Reply-To.
+
+---
+
+## 🏢 Apartment Inventory
+
+The tower contains **12 floors, four apartments per floor and 48 apartments**. Each apartment ID combines a level number with a position letter. For example, **6B** means position B on Level 6.
+
+| Positions | Apartment layout | Area | Bedrooms | Bathrooms | Balconies |
+|---|---|---:|---:|---:|---:|
+| A and D | Terrace | 1,280 sq ft | 2 | 2 | 1 |
+| B and C | Gallery | 1,720 sq ft | 3 | 2 | 2 |
+
+A typed inventory file supplies these details across the website. On Level 6, visitors can compare the available **6A Terrace** apartment with the reserved **6B Gallery** apartment. Availability is fictional, and a viewing enquiry does not reserve a unit.
+
+## 🏗️ Project Architecture
+
+```mermaid
+flowchart TD
+    Hero["3D tower"] --> Floor["Select a floor"]
+    Floor --> Apartment["Select an apartment"]
+    Inventory["Typed apartment inventory"] --> Apartment
+    Apartment --> Plan["Apartment plan"]
+    Plan --> Tour["360° room tour"]
+    Plan --> Form["Viewing request form"]
+    Hero --> Form
+    Form --> API["Bun + Elysia API"]
+    API --> SMTP["Authenticated SMTP"]
+    SMTP --> Inbox["Sales inbox"]
+```
+
+## ⚙️ Workflow and Key Features
+
+| Stage | Visitor experience | Implementation |
+|---|---|---|
+| **1. Explore the tower** | Drag to rotate and scroll or pinch to zoom. | Three.js geometry creates stone slabs, glazing, bronze balconies and landscaped grounds. |
+| **2. Select a level** | Choose a level and see its storey glow amber. | A single selected-level value drives the highlight and floor-plan heading. |
+| **3. Compare apartments** | Hover, focus or tap a unit to see its details. | An interactive SVG shows four apartments, a corridor and a lift. |
+| **4. Open a plan** | Inspect rooms, windows, doors and balconies. | The apartment’s layout ID selects the Terrace or Gallery drawing. |
+| **5. Take a tour** | Look around the Living + Kitchen and Bedroom. | A camera at eye height rotates inside two furnished 3D interiors. |
+| **6. Book a viewing** | Submit a general or apartment-specific enquiry. | The backend validates the form and sends the sales team an email. |
+
+## 💻 Technologies Used
+
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js App Router, React, TypeScript, CSS Modules |
+| 3D graphics | Three.js, React Three Fiber, OrbitControls |
+| Floor plans | Interactive SVG |
+| Backend | Bun, Elysia |
+| Email | Nodemailer, Gmail SMTP |
+| Data | Typed local apartment inventory |
+| Hosting and version control | Vercel Hobby, Git, GitHub |
+
+## 📂 Project Structure
+
+```text
+frontend/
+  app/
+    page.tsx              # Hero, navigation and general enquiries
+    TowerScene.tsx        # Tower, camera controls and floor selection
+    inventory.ts          # Apartment IDs, layouts and availability
+    FloorOverview.tsx     # Interactive floor plan and apartment cards
+    ApartmentPlan.tsx     # Terrace and Gallery drawings
+    RoomTour.tsx          # Furnished interiors and camera controls
+    BookingForm.tsx       # Shared viewing enquiry form
+  .env.example
+  package-lock.json
+
+backend/
+  src/
+    index.ts              # Health endpoint and booking API
+    check-smtp.ts         # SMTP authentication check
+  .env.example
+  bun.lock
+  tsconfig.json
+  vercel.json
+
+README.md
+```
+
+---
+
+## 🚀 Getting Started on Windows
+
+Install Git, Node.js with npm, Bun and VS Code. The project was developed with Node.js 24 and Bun 1.4.5.
+
+### 1. Clone and install
+
+Run in PowerShell:
+
+```powershell
 git clone https://github.com/raja2571/-3D-Real-Estate-Website.git aurelia-residences
 Set-Location .\aurelia-residences
+
 npm.cmd ci --prefix .\frontend
+
 Push-Location .\backend
 bun install --frozen-lockfile
 Pop-Location
-if (!(Test-Path .\frontend\.env.local)) { Copy-Item .\frontend\.env.example .\frontend\.env.local }
-if (!(Test-Path .\backend\.env)) { Copy-Item .\backend\.env.example .\backend\.env }
+
+if (!(Test-Path .\frontend\.env.local)) {
+    Copy-Item .\frontend\.env.example .\frontend\.env.local
+}
+if (!(Test-Path .\backend\.env)) {
+    Copy-Item .\backend\.env.example .\backend\.env
+}
+
 code .
-Edit the two local environment files privately. Only the frontend API URL is public. Use the hostnames below consistently because the browser origin check includes the scheme, hostname and port.
-File	Variable	Local value or purpose
-frontend/.env.local	NEXT_PUBLIC_API_URL	http://127.0.0.1:4000
-backend/.env	PORT	4000
-backend/.env	FRONTEND_ORIGIN	http://localhost:3000
-backend/.env	SMTP_HOST	smtp.gmail.com for Gmail
-backend/.env	SMTP_PORT	465 for implicit TLS or 587 for STARTTLS
-backend/.env	SMTP_USER	Full address of the authenticated sending mailbox
-backend/.env	SMTP_APP_PASSWORD	Provider-issued SMTP app password
-backend/.env	SALES_EMAIL	Real inbox that receives viewing enquiries
+```
 
+### 2. Configure environment variables
 
-For Gmail, enable two-step verification and generate an app password for the sending account. Enter it only into the backend’s private settings. Keep real environment files out of Git. Google App Passwords
-Run locally
-Open two PowerShell terminals in the repository root.
+| File | Variable | Local value or purpose |
+|---|---|---|
+| `frontend/.env.local` | `NEXT_PUBLIC_API_URL` | `http://127.0.0.1:4000` |
+| `backend/.env` | `FRONTEND_ORIGIN` | `http://localhost:3000` |
+| `backend/.env` | `PORT` | `4000` |
+| `backend/.env` | `SMTP_HOST` | `smtp.gmail.com` for Gmail |
+| `backend/.env` | `SMTP_PORT` | `465` for implicit TLS or `587` for STARTTLS |
+| `backend/.env` | `SMTP_USER` | Authenticated sending mailbox |
+| `backend/.env` | `SMTP_APP_PASSWORD` | Provider-issued app password |
+| `backend/.env` | `SALES_EMAIL` | Inbox that receives viewing enquiries |
 
-Terminal 1 — Frontend
+Enter private values in `backend/.env`. For Gmail, enable two-step verification and create an [app password](https://myaccount.google.com/apppasswords). Commit the `.env.example` files only.
+
+### 3. Run the website
+
+Open two PowerShell terminals at the repository root.
+
+**Terminal 1 — Frontend**
+
+```powershell
 Set-Location .\frontend
 npm.cmd run dev -- --port 3000
-Open the local website.
+```
 
-Terminal 2 — Backend
+**Terminal 2 — Backend**
+
+```powershell
 Set-Location .\backend
 bun run src/check-smtp.ts
 bun run dev
-Open the local health check. The standalone SMTP check verifies login. The health endpoint confirms the API is running.
-API
-Method	Route	Purpose
-GET	/health	Returns service name and status
-POST	/book-viewing	Validates an enquiry and emails the sales team
+```
 
+Open [the local website](http://localhost:3000). Check that [the local health endpoint](http://127.0.0.1:4000/health) returns `{"status":"ok","service":"aurelia-backend"}`.
 
-The POST body includes name, email, phone, preferredDate (YYYY-MM-DD), and message (an empty string is allowed). Include apartmentId, such as 6B, for an apartment-specific enquiry. Viewing dates use India time. Successful responses include ok: true. Validation, disallowed origins, concurrent duplicates, rate limiting and SMTP failures have distinct failure responses.
-Deploy on Vercel
-Import the same repository twice in a personal Hobby workspace, using branch main.
-Setting	Backend project	Frontend project
-Root directory	backend	frontend
-Framework	Elysia	Next.js
-Install	bun install --frozen-lockfile	npm ci
-Build	Elysia framework default	npm run build
-Production entry	Default export from src/index.ts, Bun 1.x	Next.js managed runtime
-Local production start	bun run start	npm.cmd run start after building
+## 📧 Booking and Email Flow
 
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/health` | Reports API status |
+| `POST` | `/book-viewing` | Validates and sends a viewing enquiry |
 
-1. Add all five SMTP and sales variables to the backend project’s Production environment. Set FRONTEND_ORIGIN as well. During initial setup it can temporarily point at the local frontend.
-2. Deploy the backend and open its production domain with /health appended.
-3. Set the frontend’s NEXT_PUBLIC_API_URL to the backend’s HTTPS origin, without a trailing slash or route. Deploy the frontend. Changes to this public value require a frontend rebuild.
-4. Copy the frontend’s stable production origin. Set that exact value as the backend’s FRONTEND_ORIGIN and redeploy the backend. Use the production domain to run the booking test below.
-5. Record the frontend link in the project links table and mark live delivery verified only after the message arrives in the intended inbox.
-Verification
-From the frontend directory, run npm.cmd run lint and npm.cmd run build. From the backend directory, run bun run tsc --project tsconfig.json --pretty false.
-Test	Expected result
-Select levels 1, 6 and 12	Exactly one storey highlights, and the floor plan matches the selected level
-Compare 6A and 6B	The area, room counts, availability and plan match the inventory
-Use a narrow viewport and touch emulation	Tapping shows the same card as desktop hover or keyboard focus
-Switch tour rooms and make a full turn	Furniture changes with the room, and the back action returns to the same apartment
-Submit an empty form or invalid phone/date	Validation requests a correction
-Stop the local backend, submit, restart and retry	The form retains entries and reports the outcome of the retry
-Submit an apartment enquiry from the live frontend	The sales inbox receives the selected apartment, level, date, contact details and a unique test message. Reply targets the visitor
-Open booking from the hero	The form displays a general enquiry without a selected apartment
+The form collects the visitor’s name, email, phone, preferred date and message. Apartment enquiries also include the apartment ID. The server derives the level from that ID and checks the requested date using India time.
 
+The authenticated mailbox sends the email to `SALES_EMAIL`. The visitor’s address becomes **Reply-To**, so the sales team can respond directly. The form displays a loading state while sending and reports success after SMTP acceptance. If the request fails, the visitor can retry with their entries preserved.
 
-Assets and limitations
-The tower, landscaping, room furniture and finishes use original procedural Three.js geometry and materials. The floor and apartment drawings are original SVGs. The property scenes use no external photos, panoramas, textures or model downloads. The third-party software packages retain their upstream licences.
+## ☁️ Deployment on Vercel
 
-Inventory is static and plans are schematic. The project has no database, enquiry history or appointment calendar. The server keeps duplicate requests and rate-limit counters in memory for ten minutes. These safeguards are local to each running instance and reset on restart. SMTP acceptance confirms that the receiving server accepted a message, while final delivery can still depend on mailbox filtering.
-Seven-minute walkthrough
-Time	Demonstration
-0:00–1:00	Introduce the fictional tower and orbit it. Explain how reusable storeys form the building.
-1:00–2:00	Select levels 1, 6 and 12. Show how one level number drives both the highlight and floor plan.
-2:00–3:30	Compare 6A and 6B. Open each layout and trace its data back to the inventory.
-3:30–4:30	Switch between Living + Kitchen and Bedroom. Demonstrate the fixed-position tour camera.
-4:30–6:00	Request a viewing for 6B. Explain validation, SMTP acceptance and Reply-To. Show the test email with personal details hidden.
-6:00–7:00	Show the two Vercel projects, the health endpoint and the separation between public configuration and private credentials.
+Import the GitHub repository as **two Vercel projects**, both tracking `main`.
+
+| Setting | Backend project | Frontend project |
+|---|---|---|
+| Root directory | `backend` | `frontend` |
+| Framework | Elysia | Next.js |
+| Install command | `bun install --frozen-lockfile` | `npm ci` |
+| Build command | Framework default | `npm run build` |
+| Production entry | Default app export in `src/index.ts`, Bun 1.x | Vercel-managed Next.js runtime |
+
+1. Set the SMTP variables, `SALES_EMAIL` and `FRONTEND_ORIGIN` in the backend project. Deploy and verify `/health`.
+2. Set the frontend’s `NEXT_PUBLIC_API_URL` to `https://3-d-real-estate-website-pearl.vercel.app` and deploy.
+3. Set the backend’s `FRONTEND_ORIGIN` to the frontend’s stable HTTPS origin and redeploy the backend.
+4. From the public website, submit a booking with a unique message. Verify the apartment, level, viewing date and Reply-To in the intended inbox.
+
+---
+
+## ✅ Testing and Results
+
+| Check | Result |
+|---|---|
+| Frontend lint, TypeScript and production build | Passed locally |
+| Desktop and mobile-sized navigation | Floor highlighting, apartment selection and room switching tested |
+| Booking failure and retry | Tested locally by stopping and restarting the backend |
+| Local website booking | Email delivery and Reply-To confirmed |
+| Production backend | Public `/health` returned `ok` |
+| Production frontend | Vercel reported a successful deployment |
+| Production website booking | Final inbox and Reply-To check pending |
+
+**Repeat the checks:** Run `npm.cmd run lint` and `npm.cmd run build` from `frontend`. Run `bun run tsc --project tsconfig.json --pretty false` from `backend`. In the browser, test levels **1, 6 and 12**, compare **6A and 6B**, switch tour rooms and submit a viewing enquiry.
+
+## 🎨 Assets and Licences
+
+The tower, landscaping, furniture and finishes are generated with Three.js. The floor and apartment drawings are original SVGs. The two room tours use furnished 3D interiors and require no external photographs, panorama files, textures or model downloads. Software dependencies retain their upstream licences.
+
+## 🔭 Known Limitations and Future Enhancements
+
+- Inventory is static, and both apartment layouts share two representative tour rooms.
+- Plans are schematic. A booking email requests a viewing rather than confirming an appointment.
+- Rate limits and duplicate checks are stored in memory per running backend instance. They reset on restart.
+- Future enhancements could include persistent enquiry records, shared rate limiting and a sales dashboard for updating availability.
+
+## 🎤 Seven-Minute Project Walkthrough
+
+| Time | Demonstration |
+|---|---|
+| 0:00–1:00 | Introduce the property and orbit the tower. |
+| 1:00–2:00 | Select three floors and explain how the highlight follows the selected level. |
+| 2:00–3:30 | Compare 6A and 6B and open their respective plans. |
+| 3:30–4:30 | Switch tour rooms and demonstrate the eye-level camera. |
+| 4:30–6:00 | Submit a viewing request and show a test email with personal details hidden. |
+| 6:00–7:00 | Show the health endpoint and explain how the two apps share public configuration while keeping SMTP credentials private. |
+
+## 👨‍💻 Author
+
+**Raja Reddy** · [GitHub profile](https://github.com/raja2571)
