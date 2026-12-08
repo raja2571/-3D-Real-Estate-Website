@@ -164,7 +164,11 @@ const app = new Elysia()
     } finally {
       sending.delete(key);
     }
-  }, { body: bookingBody })
-  .listen(Number(process.env.PORT ?? 4000));
+   }, { body: bookingBody });
 
-console.log(`Aurelia backend listening on port ${app.server?.port}`);
+export default app;
+
+if (!process.env.VERCEL) {
+  app.listen(Number(process.env.PORT ?? 4000));
+  console.log(`Aurelia backend listening on port ${app.server?.port}`);
+}
