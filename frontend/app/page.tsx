@@ -1,69 +1,105 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import dynamic from "next/dynamic";
+import { useRef, useState } from "react";
+import styles from "./hero.module.css";
+import BookingForm from "./BookingForm";
+
+const TowerScene = dynamic(() => import("./TowerScene"), {
+  ssr: false,
+  loading: () => <p style={{ padding: 24 }}>Loading the tower…</p>,
+});
+
+const panels = {
+  about: {
+    title: "About Aurelia",
+    text: "Aurelia Residences is a fictional 12-storey residential tower with four apartments per floor. Warm stone slabs shade the glazing, bronze balconies overlook the gardens, and two apartment layouts repeat through the building.",
+  },
+  contact: {
+    title: "Contact the sales team",
+    text: "Interested in a residence? Start with a general viewing enquiry. You can also choose a specific apartment when exploring the floor plans.",
+  },
+  booking: {
+    title: "Book a viewing",
+    text: "General viewing enquiry for Aurelia Residences. Online booking will open once the sales email service is connected.",
+  },
+};
+
+type Panel = keyof typeof panels;
 
 export default function Home() {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [panel, setPanel] = useState<Panel>("about");
+  const [bookingSession, setBookingSession] = useState(0);
+
+  function openPanel(next: Panel) {
+    if (next === "booking") setBookingSession((value) => value + 1);
+    setPanel(next);
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className={styles.hero}>
+      <TowerScene />
+
+      <header className={styles.header}>
+        <div>
+          <h1 className={styles.title}>Aurelia Residences</h1>
+          <p className={styles.tagline}>A quieter kind of city living.</p>
         </div>
-        <div className={styles.ctas}>
-          <a
+
+        <nav className={styles.nav} aria-label="Project navigation">
+          <button type="button" onClick={() => openPanel("about")}>
+            About
+          </button>
+          <button type="button" onClick={() => openPanel("contact")}>
+            Contact
+          </button>
+          <button
+            type="button"
             className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            onClick={() => openPanel("booking")}
           >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Book a viewing
+          </button>
+        </nav>
+      </header>
+
+      <p className={styles.hint}>Drag to rotate · Scroll or pinch to zoom</p>
+
+      <dialog
+        ref={dialogRef}
+        className={styles.dialog}
+        aria-labelledby="panel-title"
+        aria-describedby="panel-description"
+      >
+        <h2 id="panel-title">{panels[panel].title}</h2>
+        {panel === "booking" ? (
+          <div id="panel-description">
+            <BookingForm key={bookingSession} />
+          </div>
+        ) : (
+          <p id="panel-description">{panels[panel].text}</p>
+        )}
+
+        <div className={styles.actions}>
+          {panel === "contact" && (
+            <button
+              type="button"
+              className={styles.primary}
+              onClick={() => openPanel("booking")}
+            >
+              Book a viewing
+            </button>
+          )}
+          <button type="button" onClick={() => dialogRef.current?.close()}>
+            Close
+          </button>
         </div>
-      </main>
-    </div>
+      </dialog>
+    </main>
   );
 }

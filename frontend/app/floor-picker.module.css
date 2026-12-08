@@ -1,0 +1,88 @@
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.picker {
+  position: absolute;
+  right: 5vw;
+  bottom: 16px;
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #c8bba7;
+  border-radius: 8px;
+  background: #faf7ef;
+  color: #302d26;
+  box-shadow: 0 4px 18px rgb(48 45 38 / 12%);
+}
+
+.picker label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+}
+
+.controls select {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid #aa9983;
+  border-radius: 4px;
+  background: white;
+  color: #302d26;
+  font: inherit;
+}
+
+.picker button.action,
+.plan button.action {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 4px;
+  background: #513e30;
+  color: white;
+  cursor: pointer;
+}
+
+.plan {
+  position: fixed;
+  inset: 0;
+  width: min(30rem, calc(100vw - 32px));
+  max-height: 85svh;
+  box-sizing: border-box;
+  overflow: auto;
+  margin: auto;
+  padding: 22px;
+  border: 1px solid #c8bba7;
+  border-radius: 10px;
+  background: #faf7ef;
+  color: #302d26;
+}
+
+.plan::backdrop {
+  background: rgb(29 26 21 / 55%);
+}
+
+.plan h2 {
+  margin: 0;
+  font: 400 1.75rem / 1.2 Georgia, serif;
+}
+
+.plan svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 16px 0;
+}
+
+@media (max-width: 640px) {
+  .picker {
+    right: auto;
+    left: 16px;
+    bottom: 56px;
+  }
+}
