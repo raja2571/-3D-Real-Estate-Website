@@ -13,6 +13,8 @@
     "nodemailer": "10.6.4"
   },
   "devDependencies": {
-    "@types/nodemailer": "8.0.2"
+    "@types/bun": "1.4.5",
+    "@types/nodemailer": "8.0.2",
+    "typescript": "5.9.3"
   }
 }
